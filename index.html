@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CMC Pulse — Crypto Market Screener &amp; AI Research Assistant</title>
+<meta name="description" content="CMC Pulse: screener pasar kripto top 20 di atas CoinMarketCap API, dengan watchlist dan AI research summary. Build with CMC: API Hackathon (DoraHacks).">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="logo">◉</span><div><h1>CMC Pulse</h1><p>Crypto Market Screener &amp; AI Research Assistant</p></div></div>
+  <div class="top-actions">
+    <span id="dataBadge" class="badge sample">SAMPLE DATA — demo tanpa API key</span>
+    <button id="keyBtn" class="btn ghost">Masukkan CMC API Key</button>
+    <button id="themeBtn" class="btn ghost" aria-label="Ganti tema">🌙 / ☀️</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <h2>Pasar kripto, dibaca dalam hitungan detik.</h2>
+    <p>Top 20 kripto dari CoinMarketCap API, screener, watchlist, dan ringkasan riset AI berbasis data — tanpa server, tanpa akun, tanpa biaya.</p>
+    <div class="stats" id="marketStats"></div>
+  </section>
+
+  <section class="panel" id="keyPanel" hidden>
+    <h3>CoinMarketCap API Key</h3>
+    <p>Key disimpan <strong>hanya di browser kamu</strong> (localStorage), tidak pernah dikirim ke server kami dan tidak pernah di-commit. Daftar gratis Startup tier di <a href="https://coinmarketcap.com/api/" target="_blank" rel="noopener">coinmarketcap.com/api</a>, lalu tempel key di sini.</p>
+    <div class="key-row">
+      <input type="password" id="apiKeyInput" placeholder="Tempel CMC_API_KEY di sini" autocomplete="off">
+      <button id="saveKeyBtn" class="btn primary">Simpan &amp; Muat Data Live</button>
+      <button id="clearKeyBtn" class="btn ghost">Hapus Key</button>
+    </div>
+    <p class="hint">Catatan: endpoint CMC membatasi CORS dari browser. Jika fetch langsung diblokir, app otomatis kembali ke data sample dan menampilkan alasannya — untuk demo juri, gunakan mode sample atau jalankan lewat proxy kecil (lihat README).</p>
+    <p id="keyStatus" class="hint"></p>
+  </section>
+
+  <section class="controls">
+    <input type="search" id="searchInput" placeholder="Cari koin… (misal: bitcoin, SOL)" aria-label="Cari koin">
+    <select id="filterSelect" aria-label="Filter">
+      <option value="all">Semua koin</option>
+      <option value="gainers">Top Gainers (24j &gt; 0%)</option>
+      <option value="losers">Top Losers (24j &lt; 0%)</option>
+      <option value="watchlist">★ Watchlist saya</option>
+      <option value="large">Market Cap &gt; $10 Miliar</option>
+    </select>
+    <select id="sortSelect" aria-label="Urutkan">
+      <option value="rank">Urut: Rank</option>
+      <option value="price-desc">Harga tertinggi</option>
+      <option value="change-desc">Kenaikan 24j terbesar</option>
+      <option value="change-asc">Penurunan 24j terbesar</option>
+      <option value="volume-desc">Volume 24j terbesar</option>
+      <option value="mcap-desc">Market Cap terbesar</option>
+    </select>
+    <button id="refreshBtn" class="btn primary">↻ Muat Ulang Data</button>
+  </section>
+
+  <section class="layout">
+    <div class="table-wrap panel">
+      <h3>Top 20 Kripto <span id="coinCount" class="muted"></span></h3>
+      <table>
+        <thead><tr><th>#</th><th>Koin</th><th>Harga (USD)</th><th>24j</th><th>7h</th><th>Volume 24j</th><th>Market Cap</th><th>★</th></tr></thead>
+        <tbody id="coinTable"></tbody>
+      </table>
+      <p id="emptyMsg" class="muted" hidden>Tidak ada koin yang cocok dengan filter. Coba ubah pencarian / filter.</p>
+    </div>
+
+    <aside class="side">
+      <div class="panel" id="detailPanel">
+        <h3>Detail Koin</h3>
+        <div id="detailBody"><p class="muted">Klik baris koin di tabel untuk melihat detail, grafik 7 hari (dari data harga sample), dan ringkasan AI.</p></div>
+      </div>
+      <div class="panel" id="aiPanel">
+        <h3>🤖 AI Research Summary</h3>
+        <div id="aiBody"><p class="muted">Pilih satu koin untuk menghasilkan ringkasan riset berbasis data: momentum, volatilitas, dominasi, dan sinyal watchlist. Template deterministik — tanpa API key berbayar.</p></div>
+        <button id="copyAiBtn" class="btn ghost" hidden>Salin Ringkasan</button>
+      </div>
+      <div class="panel">
+        <h3>★ Watchlist Saya</h3>
+        <ul id="watchlist"></ul>
+        <p class="muted" id="watchEmpty">Belum ada. Klik ★ di tabel untuk menambah.</p>
+        <button id="exportBtn" class="btn ghost">Export Watchlist (.txt)</button>
+      </div>
+    </aside>
+  </section>
+
+  <section class="panel">
+    <h3>Cara kerja &amp; transparansi data</h3>
+    <ol>
+      <li>App mencoba memanggil <code>GET /v1/cryptocurrency/listings/latest</code> CoinMarketCap dengan key yang kamu isi (lihat <code>app.js → fetchLiveData()</code> — ada bukti real API call di kode).</li>
+      <li>Jika key kosong / fetch gagal (misal CORS), app memakai <strong>data sample lokal</strong> dan badge di atas jelas menulis SAMPLE — tidak ada data yang diklaim live padahal sample.</li>
+      <li>Semua perhitungan (screener, ranking, AI summary) memakai data yang sedang tampil, jadi demo tetap konsisten di kedua mode.</li>
+    </ol>
+    <p class="muted">Track DoraHacks: Markets &amp; Trading Tools + AI Agents &amp; Automation. Data: CoinMarketCap API (Startup tier gratis). Bukan saran investasi.</p>
+  </section>
+</main>
+<footer><p>CMC Pulse — Fahmi Harun (fahmihackthon) • Build with CMC: API Hackathon, DoraHacks • Deadline 9 Des 2026 • <a href="https://github.com/fahmihackthon-dev">github.com/fahmihackthon-dev</a></p></footer>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
